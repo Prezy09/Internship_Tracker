@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Hour Tracker</title>
+    <meta name="description" content="Track your internship hours with a clean calendar and clock picker.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="auth-layout" id="authLayout" style="display: none;">
+        <div class="auth-card">
+            <h1 class="app-title">Internship <span>Tracker</span></h1>
+            
+            <form id="loginForm" class="auth-form">
+                <h2>Sign In</h2>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+            </form>
+
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <h2>Create Account</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regFullName" required>
+                </div>
+                <div class="form-group">
+                    <label>School</label>
+                    <input type="text" id="regSchool" required>
+                </div>
+                <div class="form-group">
+                    <label>Place of Internship</label>
+                    <input type="text" id="regPlace" required>
+                </div>
+                <div class="form-group">
+                    <label>Hours Needed</label>
+                    <input type="number" id="regHours" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" required minlength="6">
+                </div>
+                <button type="submit" class="btn-submit">Register</button>
+                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Sign In</a></p>
+            </form>
+        </div>
+    </div>
+
+    <div class="profile-overlay" id="profileOverlay" style="display: none;">
+        <div class="profile-modal">
+            <h2>My Profile</h2>
+            <form id="profileForm">
+                <div class="avatar-upload-section">
+                    <input type="file" id="profAvatarInput" accept="image/*" style="display: none;">
+                    <div class="profile-avatar-wrapper large" id="btnUploadAvatar">
+                        <img src="" alt="Avatar" id="modalAvatar" style="display:none;">
+                        <div class="avatar-placeholder" id="modalAvatarPlaceholder">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="avatar-overlay">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                    </div>
+                    <input type="hidden" id="profAvatarBase64">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profFullName" required>
+                </div>
+                <div class="form-group">
+                    <label>School</label>
+                    <input type="text" id="profSchool" required>
+                </div>
+                <div class="form-group">
+                    <label>Place of Internship</label>
+                    <input type="text" id="profPlace" required>
+                </div>
+                <div class="form-group">
+                    <label>Hours Needed</label>
+                    <input type="number" id="profHours" required min="1">
+                </div>
+                <div class="form-group" style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">
+                    <label style="margin-bottom: 10px;">Company Time Rules (Optional)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div><label style="font-size: 0.75rem;">Earliest AM In</label><input type="time" id="profEarliestAmIn"></div>
+                        <div><label style="font-size: 0.75rem;">Latest AM Out</label><input type="time" id="profLatestAmOut"></div>
+                        <div><label style="font-size: 0.75rem;">Earliest PM In</label><input type="time" id="profEarliestPmIn"></div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button type="button" class="btn-cancel" id="btnCancelProfile">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Details Modal -->
+    <div class="profile-overlay" id="taskModalOverlay" style="display: none;">
+        <div class="profile-modal">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="margin:0;">Task Details</h2>
+                <button type="button" id="btnCloseTaskModal" class="btn-icon" title="Close" style="background:none; border:none; cursor:pointer; color:var(--text); padding:4px;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="taskDetailsForm">
+                <input type="hidden" id="taskDetailId">
+                
+                <div class="segmented-control">
+                    <input type="radio" id="typeTask" name="taskDetailType" value="task" checked>
+                    <label for="typeTask">Task</label>
+                    <input type="radio" id="typeEvent" name="taskDetailType" value="event">
+                    <label for="typeEvent">Event</label>
+                </div>
+
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Title</label>
+                    <input type="text" id="taskDetailTitle" required>
+                </div>
+                
+                <div class="task-modal-section">
+                    <div class="task-modal-row">
+                        <span>All-Day</span>
+                        <label class="switch">
+                            <input type="checkbox" id="taskDetailAllDay">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <!-- Task Date -->
+                    <div class="task-modal-row" id="rowTaskDate">
+                        <span>Date</span>
+                        <div class="date-picker-card"><input type="date" id="taskDetailDate"></div>
+                    </div>
+                    
+                    <!-- Event Dates -->
+                    <div class="task-modal-row" id="rowEventStartDate" style="display: none;">
+                        <span>Starts</span>
+                        <div class="date-picker-card"><input type="date" id="taskDetailStartDate"></div>
+                    </div>
+                    <div class="task-modal-row" id="rowEventEndDate" style="display: none;">
+                        <span>Ends</span>
+                        <div class="date-picker-card"><input type="date" id="taskDetailEndDate"></div>
+                    </div>
+
+                    <!-- Time Group -->
+                    <div class="task-modal-row time-row" id="taskDetailTimeGroup">
+                        <div class="time-col">
+                            <label>Start Time</label>
+                            <div class="date-picker-card"><input type="time" id="taskDetailStartTime"></div>
+                        </div>
+                        <div class="time-col">
+                            <label>End Time</label>
+                            <div class="date-picker-card"><input type="time" id="taskDetailEndTime"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-modal-section">
+                    <div class="task-modal-row" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                        <span>Priority</span>
+                        <select id="taskDetailPriority" style="width:100%; background:var(--glass-03); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:10px; font-family:inherit; outline:none; appearance:none;">
+                            <option value="None" style="background:var(--bg); color:var(--text);">None</option>
+                            <option value="High" style="background:var(--bg); color:var(--text);">High</option>
+                            <option value="Medium" style="background:var(--bg); color:var(--text);">Medium</option>
+                            <option value="Low" style="background:var(--bg); color:var(--text);">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="taskDetailLocation" placeholder="e.g. Office, Room 2B">
+                </div>
+
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="url" id="taskDetailUrl" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="taskDetailNotes" rows="3" style="width:100%; background:var(--glass-03); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:10px; font-family:inherit; outline:none; resize:none;"></textarea>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="button" class="btn-cancel" id="btnCancelTaskDetail">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-layout" id="appLayout" style="display: none;">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="app-title-row">
+                <h1 class="app-title">Internship <span>Tracker</span></h1>
+                <button id="themeToggle" class="theme-toggle" title="Toggle Theme">☀️</button>
+            </div>
+
+            <!-- Profile Header -->
+            <div class="profile-header-card" id="btnProfileHeader">
+                <div class="profile-avatar-wrapper">
+                    <img src="" alt="Avatar" id="headerAvatar" style="display:none;">
+                    <div class="avatar-placeholder" id="headerAvatarPlaceholder">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                </div>
+                <div class="profile-header-info">
+                    <h3 id="headerFullName">Welcome</h3>
+                    <p id="headerSchool">Click to set up profile</p>
+                </div>
+                <div class="profile-header-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">This Month</div>
+                    <div class="stat-value blue" id="currentMonthHours">0.00 <span class="stat-unit">hrs</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">All Time</div>
+                    <div class="stat-value green" id="totalHours">0.00 <span class="stat-unit">hrs</span></div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2><span class="icon">⏱</span> Log Hours</h2>
+                <form id="timeForm">
+                    <div class="form-grid">
+                        <div class="full-width">
+                            <label>Date</label>
+                            <input type="hidden" id="dateInput">
+                            <div class="date-display has-value" id="dateDisplay">
+                                <span class="date-text">April 22, 2026</span>
+                                <span class="clock-icon">📅</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Morning In</label>
+                            <div class="time-display empty" id="amIn" data-time-value="">
+                                <span class="time-text">-- : --</span>
+                                <span class="clock-icon">🕐</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Morning Out</label>
+                            <div class="time-display empty" id="amOut" data-time-value="">
+                                <span class="time-text">-- : --</span>
+                                <span class="clock-icon">🕐</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Afternoon In</label>
+                            <div class="time-display empty" id="pmIn" data-time-value="">
+                                <span class="time-text">-- : --</span>
+                                <span class="clock-icon">🕐</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Afternoon Out</label>
+                            <div class="time-display empty" id="pmOut" data-time-value="">
+                                <span class="time-text">-- : --</span>
+                                <span class="clock-icon">🕐</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Log Hours</button>
+                </form>
+            </div>
+
+            <div class="left-actions">
+                <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+                <div class="action-group">
+                    <button type="button" class="btn-icon" id="btnImportCSV" title="Import CSV">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </button>
+                    <button type="button" class="btn-icon" id="btnExportCSV" title="Export CSV">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                </div>
+                <div class="action-group">
+                    <button type="button" class="btn-icon danger" id="btnDeleteAll" title="Delete All">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                    <button type="button" class="btn-icon danger" id="btnSignOut" title="Sign Out">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <div class="cal-header">
+                <h2 id="calMonthTitle">April 2026</h2>
+                <div class="cal-nav">
+                    <button type="button" class="cal-today-btn" id="calToday">Today</button>
+                    <button type="button" class="cal-nav-btn" id="calPrev">‹</button>
+                    <button type="button" class="cal-nav-btn" id="calNext">›</button>
+                </div>
+            </div>
+
+            <div class="cal-grid-wrap">
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">Sun</div>
+                    <div class="cal-weekday">Mon</div>
+                    <div class="cal-weekday">Tue</div>
+                    <div class="cal-weekday">Wed</div>
+                    <div class="cal-weekday">Thu</div>
+                    <div class="cal-weekday">Fri</div>
+                    <div class="cal-weekday">Sat</div>
+                </div>
+                <div class="cal-days" id="calDays"></div>
+            </div>
+
+            <div class="day-detail-wrap" id="dayDetail"></div>
+        </div>
+
+        <!-- TASKS PANEL -->
+        <div class="tasks-panel">
+            <div class="tasks-header">
+                <h3>Daily Tasks</h3>
+                <p id="tasksDateSubtitle">Select a date</p>
+            </div>
+            
+            <button type="button" id="btnNewTask" class="btn-new-task">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                New Task
+            </button>
+
+            <div class="tasks-list" id="tasksList">
+                <!-- Tasks will render here -->
+                <div class="empty-tasks">No tasks for this day.</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
