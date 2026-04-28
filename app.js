@@ -603,29 +603,6 @@ document.addEventListener('DOMContentLoaded', () => {
       authLayout.style.display = 'none';
       appLayout.style.display = ''; // Restore original display mode (grid)
 
-      // Data Adoption Logic for specific user
-      if (user.email && user.email.toLowerCase() === 'kennetharnelprestoza@gmail.com') {
-        try {
-          const q = query(collection(db, "logs"));
-          const snap = await getDocs(q);
-          let adoptedCount = 0;
-          const promises = [];
-          snap.forEach(d => {
-            if (!d.data().userId) {
-              promises.push(updateDoc(d.ref, { userId: user.uid }));
-              adoptedCount++;
-            }
-          });
-          await Promise.all(promises);
-          if (adoptedCount > 0) {
-            showToast(`Successfully adopted ${adoptedCount} previous logs!`);
-          }
-        } catch (err) {
-          showToast('Adoption Error: ' + err.message);
-          console.error(err);
-        }
-      }
-
       // Profile Listener
       if (unsubscribeProfile) unsubscribeProfile();
       unsubscribeProfile = onSnapshot(doc(db, "users", user.uid), (docSnap) => {
@@ -665,13 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Subscribe to User's Logs
       if (unsubscribeLogs) unsubscribeLogs();
 
-      let qLogs;
-      // For your specific account, we remove the filter temporarily so the app can "see" the orphaned local cache logs
-      if (user.email && user.email.toLowerCase() === 'kennetharnelprestoza@gmail.com') {
-        qLogs = query(collection(db, "logs"));
-      } else {
-        qLogs = query(collection(db, "logs"), where("userId", "==", user.uid));
-      }
+      const qLogs = query(collection(db, "logs"), where("userId", "==", user.uid));
 
       unsubscribeLogs = onSnapshot(qLogs, (snapshot) => {
         logs = [];
